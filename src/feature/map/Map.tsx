@@ -1,12 +1,12 @@
 import { useEffect, useRef } from "react";
 import maplibregl from "maplibre-gl";
 import { useAtom } from "jotai";
-import { mapTileAtom } from "../../atom/MapAtom";
+import { mapTileActiveAtom } from "../../atom/LayerAtom";
 
 const MAPTILER_KEY = import.meta.env.VITE_MAPTILER_TOKEN;
 
 const Map = () => {
-  const [mapTile] = useAtom(mapTileAtom);
+  const [mapTile] = useAtom(mapTileActiveAtom);
   const mapContainer = useRef<HTMLDivElement | null>(null);
   const mapInstance = useRef<maplibregl.Map | null>(null);
 
@@ -18,6 +18,7 @@ const Map = () => {
         style: `https://api.maptiler.com/maps/${mapTile}/style.json?key=${MAPTILER_KEY}`,
         center: [151.21, -33.87],
         zoom: 12,
+        attributionControl: false,
       });
       mapInstance.current.addControl(
         new maplibregl.NavigationControl(),
@@ -34,6 +35,7 @@ const Map = () => {
   // react to atom changes
   useEffect(() => {
     if (mapInstance.current) {
+      console.log(mapTile);
       mapInstance.current.setStyle(
         `https://api.maptiler.com/maps/${mapTile}/style.json?key=${MAPTILER_KEY}`,
       );
