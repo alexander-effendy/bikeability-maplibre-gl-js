@@ -1,0 +1,4 @@
+/* globals.css */
+[data-radix-dialog-overlay] {
+    background-color: transparent !important;
+}

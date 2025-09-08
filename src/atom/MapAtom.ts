@@ -1,3 +1,3 @@
 import { atom } from "jotai";
 
-export const mapTileAtom = atom<string>("dataviz");
+export const mapTileAtom = atom<string>("dataviz-light");
