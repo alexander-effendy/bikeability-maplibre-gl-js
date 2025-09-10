@@ -1,13 +1,47 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vite + React + TS</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+    <head>
+        <meta charset="UTF-8" />
+        <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>WhatIf - Demand</title>
+        <script>
+            // --- Theme initialization (before React mounts) ---
+            const saved = localStorage.getItem("theme") || "light"; // "light" | "dark" | null
+            const systemPrefersDark = window.matchMedia(
+                "(prefers-color-scheme: dark)",
+            ).matches;
+
+            // If saved theme exists, use it. Otherwise, fallback to system preference.
+            const shouldDark = saved ? saved === "dark" : systemPrefersDark;
+
+            // Clear any previous theme classes
+            document.documentElement.classList.remove("light", "dark");
+
+            // Apply correct theme
+            document.documentElement.classList.add(
+                shouldDark ? "dark" : "light",
+            );
+
+            // Optional: auto-update if system preference changes and user hasn't chosen manually
+            window
+                .matchMedia("(prefers-color-scheme: dark)")
+                .addEventListener("change", (e) => {
+                    if (!localStorage.getItem("theme")) {
+                        document.documentElement.classList.remove(
+                            "light",
+                            "dark",
+                        );
+                        document.documentElement.classList.add(
+                            e.matches ? "dark" : "light",
+                        );
+                    }
+                });
+        </script>
+    </head>
+
+    <body>
+        <div id="root"></div>
+        <script type="module" src="/src/main.tsx"></script>
+    </body>
 </html>

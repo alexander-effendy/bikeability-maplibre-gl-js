@@ -1,14 +1,25 @@
+import { useAtomValue } from "jotai";
 import SidebarCurrentCyclingConditions from "./SidebarCurrentCyclingConditions";
 import SidebarImageryOptions from "./SidebarImageryOptions";
+import SidebarPOI from "./SidebarPOI";
 import SidebarTab from "./SidebarTab";
+import { sidebarActiveAtom } from "@/atom/GeneralAtom";
 
 const Sidebar = () => {
+  const sidebarActive = useAtomValue<string>(sidebarActiveAtom);
   return (
-    <div className="sidebar fixed left-3 top-10 bottom-10 w-[350px] bg-white border border-sidebar-border rounded-[20px]">
-      <SidebarTab />
-      <div className="px-3">
-        <SidebarImageryOptions />
-        <SidebarCurrentCyclingConditions />
+    <div className="relative">
+      {/* Sidebar */}
+      <div
+        style={{ height: "calc(100vh - 35px)" }}
+        className="flex sidebar w-[350px] border-r-[1px] border-stone-800 z-20"
+      >
+        <SidebarTab />
+        <div className="w-full">
+          {sidebarActive === "img" && <SidebarImageryOptions />}
+          {sidebarActive === "cc" && <SidebarCurrentCyclingConditions />}
+          {sidebarActive === "poi" && <SidebarPOI />}
+        </div>
       </div>
     </div>
   );

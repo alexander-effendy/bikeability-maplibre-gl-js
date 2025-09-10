@@ -9,3 +9,5 @@ export const sidebarCyclingAndRoadInfrastructureOpenAtom = atom<boolean>(false);
 export const sidebarPopulationOpenAtom = atom<boolean>(false);
 export const sidebarPOIOpenAtom = atom<boolean>(false);
 export const sidebarAccessibilityOpenAtom = atom<boolean>(false);
+
+export const isDarkModeAtom = atom<boolean>(false);
