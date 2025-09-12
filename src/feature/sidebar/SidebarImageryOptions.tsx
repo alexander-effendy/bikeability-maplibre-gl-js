@@ -1,7 +1,7 @@
 import { useAtom } from "jotai";
 import { mapTileActiveAtom } from "@/atom/LayerAtom";
 import { Separator } from "@/components/ui/separator";
-
+import { Check } from "lucide-react";
 const imageryOptions = [
   {
     label: "DATAVIZ LIGHT",
@@ -27,8 +27,6 @@ const imageryOptions = [
     description:
       "Balanced general-purpose basemap with subtle colors and clear typography. Good default for exploring data without overpowering your layers.",
   },
-  // { label: "OpenLayers", value: "ol" },
-  // { label: "Google Maps", value: "google" },
 ];
 
 const SidebarImageryOptions = () => {
@@ -36,7 +34,7 @@ const SidebarImageryOptions = () => {
 
   return (
     <div>
-      <div className="p-2 w-full border-b-[1px] border-stone-800">
+      <div className="p-2 w-full border-b-[1px] border-foreground">
         <span>Imagery Options</span>
       </div>
       <div className="flex flex-col">
@@ -44,29 +42,14 @@ const SidebarImageryOptions = () => {
           <label
             key={option.value}
             onClick={() => setMapTileActive(option.value)}
-            className={`flex flex-col items-start gap-2 pt-2 cursor-pointer hover:bg-muted-foreground font-light`}
+            className={`flex flex-col items-start gap-2 pt-2 cursor-pointer hover:bg-sidebar-border font-light`}
           >
             <div className="flex items-center w-full px-2">
               <span className="text-sm flex-1">{option.label}</span>
-              {mapTileActive === option.value && (
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  className="w-4 h-4 text-emerald-600"
-                >
-                  <path
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M5 13l4 4L19 7"
-                  />
-                </svg>
-              )}
+              {mapTileActive === option.value && <Check size={14} />}
             </div>
             <span className="text-xs px-2">{option.description}</span>
-            <Separator className="bg-stone-800" />
+            <Separator className="bg-foreground" />
           </label>
         ))}
       </div>

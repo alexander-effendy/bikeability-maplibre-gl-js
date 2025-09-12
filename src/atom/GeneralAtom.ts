@@ -1,7 +1,7 @@
 import { atom } from "jotai";
 
 export const openSidebarAtom = atom<boolean>(false);
-export const sidebarActiveAtom = atom<string>("layers"); // or 'modelling'
+export const sidebarActiveAtom = atom<string>("img"); // or 'modelling'
 
 export const sidebarImageryOptionsOpenAtom = atom<boolean>(false);
 export const sidebarCurrentCyclingConditionsOpenAtom = atom<boolean>(false);

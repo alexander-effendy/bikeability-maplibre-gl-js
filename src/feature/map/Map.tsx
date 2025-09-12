@@ -9,6 +9,14 @@ import {
   poiServiceOnAtom,
   poiShoppingOnAtom,
   cyclingMetricsOnAtom,
+  severeCyclingCrashesOnAtom,
+  roadNetworkOnAtom,
+  roadNetworkCyclingOnAtom,
+  roadNetworkIslandOnAtom,
+  jobDensityOnAtom,
+  populationDensityOnAtom,
+  bikespotPositiveOnAtom,
+  bikespotNegativeOnAtom,
 } from "../../atom/LayerAtom";
 
 import {
@@ -18,23 +26,92 @@ import {
   poiShoppingLayer,
 } from "./MapLayers/POILayer";
 
-import { lgaBoundaryLayer } from "./MapLayers/CCLayer";
+import {
+  lgaBoundaryLayer,
+  severeCyclingCrashesLayer,
+} from "./MapLayers/CCLayer";
+
+import {
+  roadNetworkCyclingLayer,
+  roadNetworkLayer,
+  roadNetworkIslandLayer,
+} from "./MapLayers/NetworkLayer";
 
 import { layersConfig } from "./MapLayers/LayerConfig";
 import { getFirstLabelLayerId } from "./MapUtils";
+import {
+  jobDensityLayer,
+  populationDensityLayer,
+} from "./MapLayers/DensityLayer";
+import {
+  bikespotNegativeLayer,
+  bikespotPositiveLayer,
+} from "./MapLayers/BikeSpotLayer";
 
 const MAPTILER_KEY = import.meta.env.VITE_MAPTILER_TOKEN;
 
 const Map = () => {
-  const [mapTile] = useAtom(mapTileActiveAtom);
-  const [poiSchoolOn] = useAtom(poiSchoolOnAtom);
-  const [poiTransitOn] = useAtom(poiTransitOnAtom);
-  const [poiServiceOn] = useAtom(poiServiceOnAtom);
-  const [poiShoppingOn] = useAtom(poiShoppingOnAtom);
+  const [mapTile] = useAtom<string>(mapTileActiveAtom);
+  const [poiSchoolOn] = useAtom<boolean>(poiSchoolOnAtom);
+  const [poiTransitOn] = useAtom<boolean>(poiTransitOnAtom);
+  const [poiServiceOn] = useAtom<boolean>(poiServiceOnAtom);
+  const [poiShoppingOn] = useAtom<boolean>(poiShoppingOnAtom);
 
-  const layerAtomValues = {
-    poiSchool: poiSchoolOn,
-  };
+  const [cyclingMetricsOn] = useAtom<boolean>(cyclingMetricsOnAtom);
+  const [severeCyclingCrashesOn] = useAtom<boolean>(severeCyclingCrashesOnAtom);
+
+  const [roadNetworkOn] = useAtom<boolean>(roadNetworkOnAtom);
+  const [roadNetworkCyclingOn] = useAtom<boolean>(roadNetworkCyclingOnAtom);
+  const [roadNetworkIslandOn] = useAtom<boolean>(roadNetworkIslandOnAtom);
+
+  const [populationDensityOn] = useAtom<boolean>(populationDensityOnAtom);
+  const [jobDensityOn] = useAtom<boolean>(jobDensityOnAtom);
+
+  const [bikespotPositiveOn] = useAtom<boolean>(bikespotPositiveOnAtom);
+  const [bikespotNegativeOn] = useAtom<boolean>(bikespotNegativeOnAtom);
+
+  // Extend your config so each layer knows its atom and id
+  // --- toggle visibility ---
+  useEffect(() => {
+    if (!mapInstance.current) return;
+    const map = mapInstance.current;
+
+    const layerAtomMap: Record<string, boolean> = {
+      [poiSchoolLayer.id]: poiSchoolOn,
+      [poiTransitLayer.id]: poiTransitOn,
+      [poiServiceLayer.id]: poiServiceOn,
+      [poiShoppingLayer.id]: poiShoppingOn,
+      [lgaBoundaryLayer.id]: cyclingMetricsOn,
+      [severeCyclingCrashesLayer.id]: severeCyclingCrashesOn,
+      [roadNetworkLayer.id]: roadNetworkOn,
+      [roadNetworkCyclingLayer.id]: roadNetworkCyclingOn,
+      [roadNetworkIslandLayer.id]: roadNetworkIslandOn,
+      [populationDensityLayer.id]: populationDensityOn,
+      [jobDensityLayer.id]: jobDensityOn,
+      [bikespotPositiveLayer.id]: bikespotPositiveOn,
+      [bikespotNegativeLayer.id]: bikespotNegativeOn,
+    };
+
+    Object.entries(layerAtomMap).forEach(([id, visible]) => {
+      if (map.getLayer(id)) {
+        map.setLayoutProperty(id, "visibility", visible ? "visible" : "none");
+      }
+    });
+  }, [
+    poiSchoolOn,
+    poiTransitOn,
+    poiServiceOn,
+    poiShoppingOn,
+    cyclingMetricsOn,
+    severeCyclingCrashesOn,
+    roadNetworkOn,
+    roadNetworkCyclingOn,
+    roadNetworkIslandOn,
+    populationDensityOn,
+    jobDensityOn,
+    bikespotPositiveOn,
+    bikespotNegativeOn,
+  ]);
 
   const mapContainer = useRef<HTMLDivElement | null>(null);
   const mapInstance = useRef<maplibregl.Map | null>(null);
@@ -104,78 +181,6 @@ const Map = () => {
             map.addLayer(cfg.layer);
           }
         }
-
-        // Restore visibility from your atoms
-      });
-    });
-  }, [mapTile]);
-
-  // --- toggle visibility ---
-  useEffect(() => {
-    if (mapInstance.current?.getLayer(poiSchoolLayer.id)) {
-      mapInstance.current.setLayoutProperty(
-        poiSchoolLayer.id,
-        "visibility",
-        poiSchoolOn ? "visible" : "none",
-      );
-    }
-  }, [poiSchoolOn]);
-
-  useEffect(() => {
-    if (mapInstance.current?.getLayer(poiTransitLayer.id)) {
-      mapInstance.current.setLayoutProperty(
-        poiTransitLayer.id,
-        "visibility",
-        poiTransitOn ? "visible" : "none",
-      );
-    }
-  }, [poiTransitOn]);
-
-  useEffect(() => {
-    if (mapInstance.current?.getLayer(poiServiceLayer.id)) {
-      mapInstance.current.setLayoutProperty(
-        poiServiceLayer.id,
-        "visibility",
-        poiServiceOn ? "visible" : "none",
-      );
-    }
-  }, [poiServiceOn]);
-
-  useEffect(() => {
-    if (mapInstance.current?.getLayer(poiShoppingLayer.id)) {
-      mapInstance.current.setLayoutProperty(
-        poiShoppingLayer.id,
-        "visibility",
-        poiShoppingOn ? "visible" : "none",
-      );
-    }
-  }, [poiShoppingOn]);
-
-  // --- update base map style ---
-  useEffect(() => {
-    if (!mapInstance.current) return;
-    const map = mapInstance.current;
-
-    map.setStyle(
-      `https://api.maptiler.com/maps/${mapTile}/style.json?key=${MAPTILER_KEY}`,
-    );
-
-    map.once("style.load", () => {
-      // re-add your layers after style resets
-      layersConfig.forEach((cfg) => {
-        if (!map.getSource(cfg.source.id)) {
-          map.addSource(cfg.source.id, cfg.source);
-        }
-        if (!map.getLayer(cfg.layer.id)) {
-          map.addLayer(cfg.layer);
-        }
-
-        // const isOn = layerAtomValues[cfg.layer.id];
-        map.setLayoutProperty(
-          cfg.layer.id,
-          "visibility",
-          isOn ? "visible" : "none",
-        );
       });
     });
   }, [mapTile]);
@@ -223,7 +228,7 @@ const Map = () => {
     <div
       style={{ height: "calc(100vh - 72px)" }}
       ref={mapContainer}
-      className="flex-1 relative border border-stone-800"
+      className="flex-1 relative border border-foreground"
     >
       {hoverInfo && (
         <div

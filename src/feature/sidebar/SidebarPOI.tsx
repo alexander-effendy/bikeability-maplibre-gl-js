@@ -6,12 +6,7 @@ import {
   poiShoppingOnAtom,
 } from "@/atom/LayerAtom";
 
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import { ChevronDown, Eye, EyeOff } from "lucide-react";
 
 const SidebarPOI = () => {
   // ✅ use your POI atoms
@@ -28,31 +23,33 @@ const SidebarPOI = () => {
   ];
 
   return (
-    <Accordion defaultValue="poi" type="single" collapsible>
-      <AccordionItem value="poi">
-        <AccordionTrigger className="font-light py-3">
-          Points of interest
-        </AccordionTrigger>
-        <AccordionContent>
-          <div className="grid grid-cols-1 gap-2 px-1">
-            {poiOptions.map((option) => (
-              <label
-                key={option.label}
-                className="flex items-center gap-2 cursor-pointer text-xs font-light"
-              >
-                <input
-                  type="checkbox"
-                  checked={option.checked}
-                  onChange={(e) => option.setChecked(e.target.checked)}
-                  className="cursor-pointer size-3"
-                />
-                <span>{option.label}</span>
-              </label>
-            ))}
+    <div>
+      <div className="p-2 w-full border-b-[1px] border-foreground">
+        <span>Point of Interest</span>
+      </div>
+      <div className="grid grid-cols-1 gap-3 p-3">
+        {poiOptions.map((option) => (
+          <div
+            key={option.label}
+            className={`flex items-center gap-2 cursor-pointer text-xs font-light border border-primary p-2`}
+          >
+            {option.checked ? (
+              <Eye
+                onClick={() => option.setChecked(!option.checked)}
+                className="w-4 h-4"
+              />
+            ) : (
+              <EyeOff
+                onClick={() => option.setChecked(!option.checked)}
+                className="w-4 h-4"
+              />
+            )}
+            <span className="ml-2">{option.label}</span>
+            <ChevronDown className="ml-auto" />
           </div>
-        </AccordionContent>
-      </AccordionItem>
-    </Accordion>
+        ))}
+      </div>
+    </div>
   );
 };
 
